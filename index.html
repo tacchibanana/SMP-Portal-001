@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMPポータル - クラウド版</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://apis.google.com/js/api.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+```
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', sans-serif;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%);
+        color: #2c3e50;
+        min-height: 100vh;
+    }
+
+    header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(0, 188, 212, 0.2);
+        background: rgba(245, 247, 250, 0.95);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .header-content {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 24px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .logo-section {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .logo-box {
+        width: 48px;
+        height: 48px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 20px;
+        background: linear-gradient(135deg, #00BCD4, #FF1493);
+        color: white;
+    }
+
+    .logo-text {
+        font-size: 24px;
+        font-weight: bold;
+        color: #0a0e27;
+    }
+
+    .header-buttons {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .sync-status {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: #00BCD4;
+        padding: 6px 12px;
+        border-radius: 6px;
+        background: rgba(0, 188, 212, 0.1);
+    }
+
+    .sync-status.offline {
+        color: #FF6B6B;
+        background: rgba(255, 107, 107, 0.1);
+    }
+
+    button {
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-family: inherit;
+    }
+
+    .btn-google {
+        padding: 8px 16px;
+        border-radius: 6px;
+        background: linear-gradient(135deg, #00BCD4, #FF1493);
+        color: white;
+        font-size: 12px;
+        font-weight: bold;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-google:hover {
+        transform: scale(1.05);
+    }
+
+    .btn-settings {
+        padding: 8px;
+        border-radius: 8px;
+        background: rgba(255, 20, 147, 0.1);
+        color: #FF1493;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-settings:hover {
+        transform: scale(1.1);
+    }
+
+    main {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 32px 24px;
+    }
+
+    .search-container {
+        margin-bottom: 32px;
+    }
+
+    .search-wrapper {
+        position: relative;
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #00BCD4;
+        width: 20px;
+        height: 20px;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 12px 16px 12px 48px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.9);
+        border: 2px solid #00BCD4;
+        color: #2c3e50;
+        font-size: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .search-input:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(0, 188, 212, 0.15), 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .settings-panel {
+        margin-bottom: 32px;
+        padding: 24px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.7);
+        border: 2px solid rgba(0, 188, 212, 0.3);
+        backdrop-filter: blur(10px);
+        animation: fadeIn 0.3s ease-out;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .settings-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+    }
+
+    .settings-title {
+        font-size: 18px;
+        font-weight: bold;
+        color: #0a0e27;
+    }
+
+    .category-section {
+        border-radius: 8px;
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(0, 188, 212, 0.2);
+        background: rgba(255, 255, 255, 0.6);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        margin-bottom: 16px;
+    }
+
+    .category-header {
+        padding: 16px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: linear-gradient(90deg, rgba(0, 188, 212, 0.08), transparent);
+        width: 100%;
+    }
+
+    .category-header:hover {
+        background: linear-gradient(90deg, rgba(0, 188, 212, 0.12), transparent);
+    }
+
+    .category-header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .category-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+    }
+
+    .category-header-title {
+        font-size: 18px;
+        font-weight: bold;
+        color: #0a0e27;
+    }
+
+    .category-count {
+        font-size: 12px;
+        padding: 4px 8px;
+        border-radius: 12px;
+        color: #0a0e27;
+        margin-left: 8px;
+    }
+
+    .file-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px;
+        border-radius: 6px;
+        border: 1px solid rgba(0, 188, 212, 0.25);
+        transition: all 0.3s ease;
+        cursor: pointer;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+        margin-bottom: 8px;
+    }
+
+    .file-item:hover {
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .file-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: 1;
+    }
+
+    .file-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 6px;
+        background: rgba(0, 188, 212, 0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #00BCD4;
+        flex-shrink: 0;
+    }
+
+    .file-details {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .file-name {
+        color: #0a0e27;
+        font-weight: 500;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .file-meta {
+        font-size: 12px;
+        color: #666;
+        margin-top: 4px;
+    }
+
+    .cloud-badge {
+        display: inline-block;
+        background: rgba(0, 188, 212, 0.2);
+        color: #00BCD4;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: bold;
+        margin-left: 8px;
+    }
+
+    .btn-delete {
+        background: rgba(255, 0, 0, 0.1);
+        color: #FF6B6B;
+        padding: 8px;
+        border-radius: 4px;
+        margin-left: 8px;
+    }
+
+    .btn-delete:hover {
+        background: rgba(255, 0, 0, 0.2);
+    }
+
+    .no-files {
+        color: #666;
+        text-align: center;
+        padding: 32px 16px;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .header-content {
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .logo-text {
+            font-size: 18px;
+        }
+
+        .header-buttons {
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+        main {
+            padding: 16px;
+        }
+    }
+</style>
+```
+
+</head>
+<body>
+    <div id="root"></div>
+
+```
+<script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // Google Drive API設定
+    const GOOGLE_CLIENT_ID = ''; // Google Cloud ProjectのClient IDを設定
+    const GOOGLE_API_KEY = '';    // Google APIキーを設定
+    const FOLDER_NAME = 'SMPポータル';
+    const SCOPES = 'https://www.googleapis.com/auth/drive.file';
+
+    function SMPPortal() {
+        const [categories, setCategories] = useState([]);
+        const [files, setFiles] = useState([]);
+        const [searchQuery, setSearchQuery] = useState('');
+        const [showSettings, setShowSettings] = useState(false);
+        const [newCategoryName, setNewCategoryName] = useState('');
+        const [expandedCategory, setExpandedCategory] = useState(null);
+        const [lastSyncTime, setLastSyncTime] = useState(new Date());
+        const [isSignedIn, setIsSignedIn] = useState(false);
+        const [folderId, setFolderId] = useState(null);
+        const fileInputRef = useRef(null);
+        const [targetCategoryId, setTargetCategoryId] = useState(null);
+
+        // Google APIを初期化
+        useEffect(() => {
+            const initGoogleAPI = () => {
+                if (!GOOGLE_CLIENT_ID || !GOOGLE_API_KEY) {
+                    console.warn('Google APIキーが設定されていません');
+                    return;
+                }
+
+                window.gapi.load('client:auth2', async () => {
+                    try {
+                        await window.gapi.client.init({
+                            apiKey: GOOGLE_API_KEY,
+                            clientId: GOOGLE_CLIENT_ID,
+                            scope: SCOPES,
+                            discoveryDocs: ['https://www.googleapis.com/discovery/v1/apis/drive/v3/rest']
+                        });
+
+                        const auth2 = window.gapi.auth2.getAuthInstance();
+                        setIsSignedIn(auth2.isSignedIn.get());
+                        auth2.isSignedIn.listen(setIsSignedIn);
+
+                        if (auth2.isSignedIn.get()) {
+                            createOrGetFolder();
+                        }
+                    } catch (error) {
+                        console.error('Google API初期化エラー:', error);
+                    }
+                });
+            };
+
+            initGoogleAPI();
+        }, []);
+
+        // ローカルストレージからデータを読み込む
+        useEffect(() => {
+            const savedCategories = localStorage.getItem('smpCategories');
+            const savedFiles = localStorage.getItem('smpFiles');
+
+            if (savedCategories) {
+                setCategories(JSON.parse(savedCategories));
+            } else {
+                const defaultCategories = [
+                    { id: 1, name: '社内規則', color: '#00BCD4' },
+                    { id: 2, name: '操作マニュアル', color: '#FF1493' },
+                    { id: 3, name: '様式・テンプレート', color: '#00BCD4' },
+                    { id: 4, name: 'その他', color: '#FF1493' },
+                ];
+                setCategories(defaultCategories);
+                localStorage.setItem('smpCategories', JSON.stringify(defaultCategories));
+            }
+
+            if (savedFiles) {
+                setFiles(JSON.parse(savedFiles));
+            }
+        }, []);
+
+        // データ変更時に保存
+        useEffect(() => {
+            if (categories.length > 0) {
+                localStorage.setItem('smpCategories', JSON.stringify(categories));
+                localStorage.setItem('smpFiles', JSON.stringify(files));
+                setLastSyncTime(new Date());
+            }
+        }, [categories, files]);
+
+        // Google Driveのフォルダを作成または取得
+        const createOrGetFolder = async () => {
+            try {
+                const query = `name='${FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`;
+                const response = await window.gapi.client.drive.files.list({
+                    q: query,
+                    spaces: 'drive',
+                    fields: 'files(id, name)',
+                    pageSize: 1,
+                });
+
+                if (response.result.files && response.result.files.length > 0) {
+                    setFolderId(response.result.files[0].id);
+                } else {
+                    const createResponse = await window.gapi.client.drive.files.create({
+                        resource: {
+                            name: FOLDER_NAME,
+                            mimeType: 'application/vnd.google-apps.folder',
+                        },
+                        fields: 'id',
+                    });
+                    setFolderId(createResponse.result.id);
+                }
+            } catch (error) {
+                console.error('フォルダ操作エラー:', error);
+            }
+        };
+
+        // Google Driveにファイルをアップロード
+        const uploadToDrive = async (file, fileData) => {
+            if (!isSignedIn || !folderId) return null;
+
+            try {
+                const metadata = {
+                    name: file.name,
+                    parents: [folderId],
+                };
+
+                const base64String = fileData.split(',')[1];
+                const bytes = Uint8Array.from(atob(base64String), c => c.charCodeAt(0));
+                const blob = new Blob([bytes], { type: file.fileType });
+
+                const response = await window.gapi.client.drive.files.create({
+                    resource: metadata,
+                    media: {
+                        mimeType: file.fileType,
+                        body: blob,
+                    },
+                    fields: 'id, webViewLink',
+                });
+
+                return response.result;
+            } catch (error) {
+                console.error('Google Driveアップロードエラー:', error);
+                return null;
+            }
+        };
+
+        // Google認証
+        const signIn = async () => {
+            try {
+                await window.gapi.auth2.getAuthInstance().signIn();
+            } catch (error) {
+                console.error('ログインエラー:', error);
+            }
+        };
+
+        const signOut = async () => {
+            try {
+                await window.gapi.auth2.getAuthInstance().signOut();
+            } catch (error) {
+                console.error('ログアウトエラー:', error);
+            }
+        };
+
+        // カテゴリーを追加
+        const addCategory = () => {
+            if (newCategoryName.trim()) {
+                const newCategory = {
+                    id: Date.now(),
+                    name: newCategoryName,
+                    color: Math.random() > 0.5 ? '#00BCD4' : '#FF1493',
+                };
+                setCategories([...categories, newCategory]);
+                setNewCategoryName('');
+            }
+        };
+
+        // カテゴリーを削除
+        const deleteCategory = (id) => {
+            if (confirm('このカテゴリーを削除しますか？')) {
+                setCategories(categories.filter(cat => cat.id !== id));
+                setFiles(files.filter(file => file.categoryId !== id));
+            }
+        };
+
+        // ファイル選択
+        const handleAddFile = (categoryId) => {
+            setTargetCategoryId(categoryId);
+            fileInputRef.current?.click();
+        };
+
+        // ファイル選択ハンドラ
+        const handleFileSelect = async (event) => {
+            const fileList = event.target.files;
+            if (fileList && targetCategoryId) {
+                for (let i = 0; i < fileList.length; i++) {
+                    const file = fileList[i];
+                    const reader = new FileReader();
+
+                    reader.onload = async (e) => {
+                        const newFile = {
+                            id: Date.now() + i,
+                            name: file.name,
+                            categoryId: targetCategoryId,
+                            uploadedDate: new Date().toLocaleDateString('ja-JP'),
+                            size: Math.round(file.size / 1024),
+                            fileType: file.type,
+                            fileData: e.target.result,
+                            cloudSync: false,
+                        };
+
+                        // Google Driveにアップロード
+                        if (isSignedIn && folderId) {
+                            const driveFile = await uploadToDrive(newFile, e.target.result);
+                            if (driveFile) {
+                                newFile.driveId = driveFile.id;
+                                newFile.driveLink = driveFile.webViewLink;
+                                newFile.cloudSync = true;
+                            }
+                        }
+
+                        setFiles(prev => [...prev, newFile]);
+                    };
+
+                    reader.readAsDataURL(file);
+                }
+            }
+            if (fileInputRef.current) {
+                fileInputRef.current.value = '';
+            }
+        };
+
+        // ファイル削除
+        const deleteFile = (id) => {
+            if (confirm('このファイルを削除しますか？')) {
+                setFiles(files.filter(file => file.id !== id));
+            }
+        };
+
+        // ファイルダウンロード
+        const downloadFile = (file) => {
+            if (file.cloudSync && file.driveLink) {
+                window.open(file.driveLink, '_blank');
+            } else if (file.fileData) {
+                const link = document.createElement('a');
+                link.href = file.fileData;
+                link.download = file.name;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        };
+
+        // 検索フィルタリング
+        const filteredFiles = files.filter(file =>
+            file.name.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+
+        return (
+            <>
+                <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleFileSelect}
+                    multiple
+                    accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.jpg,.jpeg,.png"
+                    style={{ display: 'none' }}
+                />
+
+                <header>
+                    <div className="header-content">
+                        <div className="logo-section">
+                            <div className="logo-box">S</div>
+                            <div className="logo-text">SMPポータル</div>
+                        </div>
+                        <div className="header-buttons">
+                            <div className={`sync-status ${isSignedIn ? '' : 'offline'}`}>
+                                {isSignedIn ? '☁ クラウド同期中' : '💾 ローカルのみ'}
+                            </div>
+                            {!isSignedIn ? (
+                                <button className="btn-google" onClick={signIn}>
+                                    Google ログイン
+                                </button>
+                            ) : (
+                                <button className="btn-google" onClick={signOut}>
+                                    ログアウト
+                                </button>
+                            )}
+                            <button className="btn-settings" onClick={() => setShowSettings(!showSettings)}>
+                                ⚙
+                            </button>
+                        </div>
+                    </div>
+                </header>
+
+                <main>
+                    <div className="search-container">
+                        <div className="search-wrapper">
+                            <svg className="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input
+                                type="text"
+                                className="search-input"
+                                placeholder="ファイルを検索..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                            />
+                        </div>
+                    </div>
+
+                    {showSettings && (
+                        <div className="settings-panel">
+                            <div className="settings-header">
+                                <h2 className="settings-title">カテゴリー管理</h2>
+                                <button onClick={() => setShowSettings(false)} style={{ background: 'none', color: '#999', padding: 0 }}>
+                                    ✕
+                                </button>
+                            </div>
+
+                            <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
+                                <input
+                                    type="text"
+                                    placeholder="新しいカテゴリー名"
+                                    value={newCategoryName}
+                                    onChange={(e) => setNewCategoryName(e.target.value)}
+                                    onKeyPress={(e) => e.key === 'Enter' && addCategory()}
+                                    style={{
+                                        flex: 1,
+                                        padding: '8px 16px',
+                                        borderRadius: '6px',
+                                        background: 'rgba(255, 255, 255, 0.9)',
+                                        border: '1px solid rgba(0, 188, 212, 0.4)',
+                                        color: '#2c3e50',
+                                        fontSize: '14px',
+                                    }}
+                                />
+                                <button
+                                    onClick={addCategory}
+                                    style={{
+                                        padding: '8px 16px',
+                                        borderRadius: '6px',
+                                        background: 'linear-gradient(135deg, #00BCD4, #FF1493)',
+                                        color: 'white',
+                                        fontWeight: 'bold',
+                                    }}
+                                >
+                                    + 追加
+                                </button>
+                            </div>
+
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                {categories.map(cat => (
+                                    <div
+                                        key={cat.id}
+                                        style={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'space-between',
+                                            padding: '12px',
+                                            borderRadius: '6px',
+                                            background: `rgba(${cat.color === '#00BCD4' ? '0, 188, 212' : '255, 20, 147'}, 0.08)`,
+                                            border: `1px solid rgba(${cat.color === '#00BCD4' ? '0, 188, 212' : '255, 20, 147'}, 0.2)`,
+                                        }}
+                                    >
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                            <div style={{ width: '16px', height: '16px', borderRadius: '50%', background: cat.color }}></div>
+                                            <span style={{ color: '#2c3e50', fontWeight: '500' }}>{cat.name}</span>
+                                        </div>
+                                        <button
+                                            onClick={() => deleteCategory(cat.id)}
+                                            className="btn-delete"
+                                        >
+                                            削除
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                        {categories.map(category => {
+                            const categoryFiles = filteredFiles.filter(f => f.categoryId === category.id);
+                            return (
+                                <div key={category.id} className="category-section">
+                                    <button
+                                        className="category-header"
+                                        onClick={() => setExpandedCategory(expandedCategory === category.id ? null : category.id)}
+                                    >
+                                        <div className="category-header-left">
+                                            <div className="category-dot" style={{ background: category.color }}></div>
+                                            <h3 className="category-header-title">{category.name}</h3>
+                                            <span
+                                                className="category-count"
+                                                style={{ background: `rgba(${category.color === '#00BCD4' ? '0, 188, 212' : '255, 20, 147'}, 0.2)` }}
+                                            >
+                                                {categoryFiles.length}
+                                            </span>
+                                        </div>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                            <button
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleAddFile(category.id);
+                                                }}
+                                                style={{
+                                                    padding: '8px',
+                                                    borderRadius: '6px',
+                                                    background: `rgba(${category.color === '#00BCD4' ? '0, 188, 212' : '255, 20, 147'}, 0.2)`,
+                                                    color: category.color,
+                                                }}
+                                            >
+                                                +
+                                            </button>
+                                            <svg
+                                                width="20"
+                                                height="20"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke={category.color}
+                                                strokeWidth="2"
+                                                style={{ transform: expandedCategory === category.id ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.3s ease' }}
+                                            >
+                                                <polyline points="6 9 12 15 18 9"></polyline>
+                                            </svg>
+                                        </div>
+                                    </button>
+
+                                    {expandedCategory === category.id && (
+                                        <div style={{ padding: '16px 24px', background: `rgba(${category.color === '#00BCD4' ? '0, 188, 212' : '255, 20, 147'}, 0.06)`, borderTop: `2px solid rgba(${category.color === '#00BCD4' ? '0, 188, 212' : '255, 20, 147'}, 0.15)` }}>
+                                            {categoryFiles.length === 0 ? (
+                                                <div className="no-files">
+                                                    ファイルがまだアップロードされていません
+                                                </div>
+                                            ) : (
+                                                <div>
+                                                    {categoryFiles.map(file => (
+                                                        <div
+                                                            key={file.id}
+                                                            className="file-item"
+                                                            style={{ background: `rgba(${category.color === '#00BCD4' ? '0, 188, 212' : '255, 20, 147'}, 0.08)`, borderColor: category.color }}
+                                                            onClick={() => downloadFile(file)}
+                                                        >
+                                                            <div className="file-info">
+                                                                <div className="file-icon" style={{ background: `rgba(${category.color === '#00BCD4' ? '0, 188, 212' : '255, 20, 147'}, 0.15)`, color: category.color }}>
+                                                                    📄
+                                                                </div>
+                                                                <div className="file-details">
+                                                                    <div className="file-name">
+                                                                        {file.name}
+                                                                        {file.cloudSync && <span className="cloud-badge">☁ Cloud</span>}
+                                                                    </div>
+                                                                    <div className="file-meta">
+                                                                        {file.uploadedDate} • {file.size} KB
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <button
+                                                                className="btn-delete"
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    deleteFile(file.id);
+                                                                }}
+                                                            >
+                                                                削除
+                                                            </button>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    {searchQuery && filteredFiles.length === 0 && (
+                        <div style={{ textAlign: 'center', padding: '48px 24px' }}>
+                            <p style={{ color: '#666', fontSize: '18px' }}>「{searchQuery}」に該当するファイルがありません</p>
+                        </div>
+                    )}
+                </main>
+            </>
+        );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<SMPPortal />);
+</script>
+```
+
+</body>
+</html>
